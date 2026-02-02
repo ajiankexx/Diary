@@ -1,0 +1,46 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import Login from '../views/Login.vue';
+import Dashboard from '../views/Dashboard.vue';
+import Editor from '../views/Editor.vue';
+
+const routes = [
+    {
+        path: '/login',
+        name: 'Login',
+        component: Login,
+    },
+    {
+        path: '/',
+        name: 'Dashboard',
+        component: Dashboard,
+        meta: { requiresAuth: true },
+    },
+    {
+        path: '/new',
+        name: 'NewDiary',
+        component: Editor,
+        meta: { requiresAuth: true },
+    },
+    {
+        path: '/edit/:id',
+        name: 'EditDiary',
+        component: Editor,
+        meta: { requiresAuth: true },
+    },
+];
+
+const router = createRouter({
+    history: createWebHistory(),
+    routes,
+});
+
+router.beforeEach((to, from, next) => {
+    const token = localStorage.getItem('token');
+    if (to.meta.requiresAuth && !token) {
+        next('/login');
+    } else {
+        next();
+    }
+});
+
+export default router;
